@@ -97,7 +97,11 @@ describe('OpenApi', () => {
 
   it('builds a Nest document from Zod schemas with refs, nullable strings, and inline path params', async () => {
     const outputDirectory = mkdtempSync(join(tmpdir(), 'openapi-zod-'))
-    const app = await NestFactory.create(OpenApiZodProbeModule, {logger: false})
+    const app = await NestFactory.create(
+      OpenApiZodProbeModule,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- options class is type-only
+      {logger: false},
+    )
 
     try {
       OpenApi.setup(

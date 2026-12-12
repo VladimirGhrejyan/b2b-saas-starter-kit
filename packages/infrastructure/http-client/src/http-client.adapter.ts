@@ -1,5 +1,4 @@
-import type {Dispatcher} from 'undici'
-import {fetch} from 'undici'
+import {type Dispatcher, fetch, type Response as UndiciResponse} from 'undici'
 
 import {
   HttpAbortedError,
@@ -158,7 +157,7 @@ export class UndiciHttpClient implements HttpClientPort {
     return body !== undefined && typeof body !== 'string' && !(body instanceof Uint8Array)
   }
 
-  async #readBody(response: Response): Promise<HttpResponse> {
+  async #readBody(response: UndiciResponse): Promise<HttpResponse> {
     const contentLength = response.headers.get('content-length')
 
     if (contentLength !== null && Number(contentLength) > this.config.HTTP_CLIENT_MAX_RESPONSE_BYTES) {
@@ -185,7 +184,7 @@ export class UndiciHttpClient implements HttpClientPort {
 
   async #followRedirect(
     req: HttpRequest,
-    response: Response,
+    response: UndiciResponse,
     timeoutMs: number,
     redirectCount: number,
   ): Promise<HttpResponse | undefined> {

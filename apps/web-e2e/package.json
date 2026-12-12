@@ -18,8 +18,8 @@
     "@b2b-saas-starter-kit/contracts": "workspace:*"
   },
   "devDependencies": {
-    "@nx/devkit": "^23.2.1",
-    "@nx/playwright": "^23.2.1",
-    "@playwright/test": "^1.63.0"
+    "@nx/devkit": "24.1.1",
+    "@nx/playwright": "24.1.1",
+    "@playwright/test": "^1.66.0"
   }
 }

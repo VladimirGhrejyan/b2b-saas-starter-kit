@@ -8,7 +8,7 @@ export const updateRoleInputSchema = z
     permissions: z.array(permissionSchema).min(1).optional(),
   })
   .refine((value) => value.name !== undefined || value.permissions !== undefined, {
-    message: 'Provide name and/or permissions',
+    error: 'Provide name and/or permissions',
   })
   .meta({
     id: 'UpdateRoleInput',

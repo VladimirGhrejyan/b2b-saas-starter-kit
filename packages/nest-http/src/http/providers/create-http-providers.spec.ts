@@ -23,7 +23,11 @@ describe('createHttpProviders', () => {
     @Module({providers: createHttpProviders()})
     class ProbeModule {}
 
-    const app = await NestFactory.create(ProbeModule, {logger: false})
+    const app = await NestFactory.create(
+      ProbeModule,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- options class is type-only
+      {logger: false},
+    )
 
     try {
       await app.init()

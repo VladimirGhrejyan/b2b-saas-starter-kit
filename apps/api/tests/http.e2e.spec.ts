@@ -33,7 +33,11 @@ describe('HTTP e2e', () => {
 
     const config = loadApiConfig(join(fileURLToPath(new URL('../config', import.meta.url))))
 
-    app = await NestFactory.create(AppModule.forRoot(config), {logger: false, abortOnError: false})
+    app = await NestFactory.create(
+      AppModule.forRoot(config),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- options class is type-only
+      {logger: false, abortOnError: false},
+    )
     applyCookieParser(app)
     app.enableVersioning({type: VersioningType.URI, defaultVersion: '1'})
     await app.init()

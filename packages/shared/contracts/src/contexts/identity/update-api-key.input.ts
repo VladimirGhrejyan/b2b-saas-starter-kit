@@ -8,7 +8,7 @@ export const updateApiKeyInputSchema = z
     permissions: z.array(permissionSchema).min(1).optional(),
   })
   .refine((value) => value.name !== undefined || value.permissions !== undefined, {
-    message: 'name or permissions is required',
+    error: 'name or permissions is required',
   })
   .meta({
     id: 'UpdateApiKeyInput',

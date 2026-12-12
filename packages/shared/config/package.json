@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@b2b-saas-starter-kit/utils": "workspace:*",
-    "js-yaml": "^5.4.2",
+    "js-yaml": "^5.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

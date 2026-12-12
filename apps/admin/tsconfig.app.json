@@ -2,8 +2,8 @@
   "extends": "../../tsconfig.browser.json",
   "compilerOptions": {
     "rootDir": "src",
-    "outDir": "dist",
-    "tsBuildInfoFile": "dist/tsconfig.app.tsbuildinfo",
+    "outDir": "out-tsc/app",
+    "tsBuildInfoFile": "out-tsc/app/tsconfig.app.tsbuildinfo",
     "emitDeclarationOnly": true,
     "types": ["vite/client"],
     "forceConsistentCasingInFileNames": true,

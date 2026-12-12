@@ -24,7 +24,7 @@
     "@b2b-saas-starter-kit/config": "workspace:*",
     "@b2b-saas-starter-kit/platform": "workspace:*",
     "@nestjs/common": "^12.2.0",
-    "undici": "^8.11.0",
+    "undici": "^8.12.2",
     "zod": "^4.6.7"
   }
 }

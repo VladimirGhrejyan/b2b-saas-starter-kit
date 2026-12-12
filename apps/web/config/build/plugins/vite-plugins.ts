@@ -1,3 +1,4 @@
+import {nxReadySignal} from '@nx/vite/plugins/nx-ready-signal.plugin'
 import react from '@vitejs/plugin-react'
 import type {ConfigEnv, PluginOption} from 'vite'
 import checker from 'vite-plugin-checker'
@@ -6,7 +7,7 @@ import {WebConfigPlugin} from './web-config/web-config.plugin'
 
 export class VitePlugins {
   static build(env: ConfigEnv): PluginOption[] {
-    const plugins: PluginOption[] = [react(), WebConfigPlugin.create()]
+    const plugins: PluginOption[] = [react(), WebConfigPlugin.create(), nxReadySignal()]
 
     if (VitePlugins.isDevServe(env)) {
       plugins.push(

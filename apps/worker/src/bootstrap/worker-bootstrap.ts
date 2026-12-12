@@ -54,10 +54,11 @@ export class WorkerBootstrap {
   private static async createContext(config: WorkerConfig): Promise<INestApplicationContext> {
     const {AppModule} = await import('../app/app.module.js')
 
-    return NestFactory.createApplicationContext(AppModule.forRoot(config), {
-      logger: ['error'],
-      abortOnError: false,
-    })
+    return NestFactory.createApplicationContext(
+      AppModule.forRoot(config),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- options class is type-only
+      {logger: ['error'], abortOnError: false},
+    )
   }
 
   private static attachShutdown(onShutdown: () => Promise<void>): Promise<void> {

@@ -1,4 +1,4 @@
-import type {DataSource} from 'typeorm'
+import {DataSource} from 'typeorm'
 import {describe, expect, it} from 'vitest'
 
 import {TenantId, userActor, UserId} from '@b2b-saas-starter-kit/shared-kernel-types'
@@ -22,7 +22,7 @@ class StampProbeRepository extends TenantAwareRepository {
 
 describe('TenantAwareRepository.stampTenantId', () => {
   const tenantContext = new AlsTenantContext()
-  const repo = new StampProbeRepository({} as DataSource, tenantContext)
+  const repo = new StampProbeRepository(new DataSource({type: 'postgres'}), tenantContext)
 
   it('throws TenantContextNotEstablishedError when no scope is active', () => {
     expect(() => {

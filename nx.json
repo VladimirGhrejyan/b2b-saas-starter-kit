@@ -109,5 +109,8 @@
         "unitTestRunner": "vitest"
       }
     }
+  },
+  "affected": {
+    "legacy": true
   }
 }

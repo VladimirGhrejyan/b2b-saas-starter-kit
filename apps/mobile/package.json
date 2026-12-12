@@ -31,9 +31,9 @@
     }
   },
   "dependencies": {
-    "@capacitor/core": "^8.5.2"
+    "@capacitor/core": "^8.7.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.5.2"
+    "@capacitor/cli": "^8.7.1"
   }
 }
