@@ -10,7 +10,7 @@ Related: [`shared-packages.md`](./shared-packages.md), [`backend.md`](./backend.
 
 **`packages/shared/contracts`** holds the Zod schemas for API requests and responses, plus their inferred TypeScript types. Both sides consume it through `@b2b-saas-starter-kit/contracts`:
 
-- **Backend** wraps schemas with `nestjs-zod` (`createZodDto`) for validation + Swagger.
+- **Backend** passes the Zod schema itself to Nest Standard Schema (`{schema}` on `@Body` / `@Param` / `@Query`, and `@Response({schema})`) for validation, response serialization, and Swagger. There is no DTO class.
 - **Frontend** imports the same schemas for RTK Query request/response types and (where useful) client-side validation.
 
 Result: **one source of truth**, zero drift, no codegen step.
@@ -58,7 +58,7 @@ export type MembershipOutput = z.infer<typeof MembershipOutput>
 `contracts` DTOs are a **transport** concern. The **application** layer must not depend on `contracts` (see [`workspace-topology.md`](./workspace-topology.md)). Therefore:
 
 ```
-HTTP body ──(nestjs-zod validates against contracts schema)──▶ DTO
+HTTP body ──(Standard Schema pipe validates against contracts schema)──▶ handler argument
    ──(controller maps in apps/api)──▶ application Command (plain typed object)
       ──▶ use case ──▶ domain
    ◀──(controller maps result)── application Result
@@ -82,12 +82,12 @@ Organized as `common/` (HTTP method/status/error + pagination) and `contexts/<co
 
 ## Validation
 
-- **Backend:** the `nest-http` global pipe (nestjs-zod) validates every controller input against the contract schema; invalid input ⇒ `400` with the shared error envelope from `contracts`.
+- **Backend:** the `nest-http` global `StandardSchemaValidationPipe` validates every `@Body` / `@Param` / `@Query` that carries `{schema}` against the contract schema. Invalid input ⇒ `400` with the shared error envelope from `contracts`; `details` is the raw issue list (`path`, `message`). A response that fails its output schema is a server bug: the serializer throws, and the filter returns a generic `500` without the schema message.
 - **Frontend:** forms may validate against the same schemas before submitting (optional but encouraged), guaranteeing the client and server agree.
 
 ## OpenAPI / external consumers
 
-- Swagger/OpenAPI is generated on the backend from the `nestjs-zod` DTOs via `nest-http` (`ApiBuilder.setupSwagger`). This documents the API and serves **external** (non-monorepo) consumers.
+- Swagger/OpenAPI is generated on the backend from the Zod schemas via `nest-http` (`ApiBuilder.setupSwagger`, `ZodOpenApi.converter`). `.meta({id})` becomes `components.schemas.<id>`. A path-parameter object must use one schema whose `id` ends with `Param`, so Swagger emits one parameter per property instead of a single `$ref`. This documents the API and serves **external** (non-monorepo) consumers.
 - **Internal** frontend apps do **not** consume generated types — they import `contracts` directly (no codegen drift). OpenAPI is a byproduct for outsiders, not the internal type channel.
 
 ## Versioning & coupling

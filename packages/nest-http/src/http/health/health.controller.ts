@@ -1,13 +1,13 @@
 import {Controller, Res, VERSION_NEUTRAL} from '@nestjs/common'
 
-import {HttpStatus} from '@b2b-saas-starter-kit/contracts'
+import type {HealthOutput} from '@b2b-saas-starter-kit/contracts'
+import {healthOutputSchema, HttpStatus} from '@b2b-saas-starter-kit/contracts'
 
 import {ApiRoute} from '../decorators/api-route.decorator'
 import {Public} from '../decorators/public.decorator'
 import {Response} from '../decorators/response.decorator'
 
 import {HealthAggregator} from './health.aggregator'
-import {HealthOutputDto} from './health.output'
 import {HealthRoutes} from './health.routes'
 import type {HealthHttpResponse} from './health-http-response.types'
 
@@ -20,9 +20,9 @@ export class HealthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Process is up',
-    type: HealthOutputDto,
+    schema: healthOutputSchema,
   })
-  live(): HealthOutputDto {
+  live(): HealthOutput {
     return this.health.live()
   }
 
@@ -30,14 +30,14 @@ export class HealthController {
   @Response({
     status: HttpStatus.OK,
     description: 'All dependencies are up',
-    type: HealthOutputDto,
+    schema: healthOutputSchema,
   })
   @Response({
     status: HttpStatus.SERVICE_UNAVAILABLE,
     description: 'One or more dependencies are down',
-    type: HealthOutputDto,
+    schema: healthOutputSchema,
   })
-  ready(@Res({passthrough: true}) response: HealthHttpResponse): Promise<HealthOutputDto> {
+  ready(@Res({passthrough: true}) response: HealthHttpResponse): Promise<HealthOutput> {
     return this.#writeReady(response)
   }
 
@@ -45,18 +45,18 @@ export class HealthController {
   @Response({
     status: HttpStatus.OK,
     description: 'All dependencies are up',
-    type: HealthOutputDto,
+    schema: healthOutputSchema,
   })
   @Response({
     status: HttpStatus.SERVICE_UNAVAILABLE,
     description: 'One or more dependencies are down',
-    type: HealthOutputDto,
+    schema: healthOutputSchema,
   })
-  healthAlias(@Res({passthrough: true}) response: HealthHttpResponse): Promise<HealthOutputDto> {
+  healthAlias(@Res({passthrough: true}) response: HealthHttpResponse): Promise<HealthOutput> {
     return this.#writeReady(response)
   }
 
-  async #writeReady(response: HealthHttpResponse): Promise<HealthOutputDto> {
+  async #writeReady(response: HealthHttpResponse): Promise<HealthOutput> {
     const body = await this.health.ready()
 
     if (body.status === 'error') {

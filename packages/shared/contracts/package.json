@@ -22,6 +22,6 @@
   },
   "dependencies": {
     "@b2b-saas-starter-kit/shared-kernel-types": "workspace:*",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   }
 }

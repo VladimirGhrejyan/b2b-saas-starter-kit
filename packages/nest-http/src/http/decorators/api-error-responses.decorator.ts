@@ -1,7 +1,7 @@
 import {applyDecorators} from '@nestjs/common'
 import {ApiResponse} from '@nestjs/swagger'
 
-import {ErrorOutputDto} from '../dto/error.output'
+import {errorOutputSchema} from '@b2b-saas-starter-kit/contracts'
 
 export function ApiErrorResponses(responses: ReadonlyArray<{readonly status: number; readonly description: string}>) {
   return applyDecorators(
@@ -9,7 +9,7 @@ export function ApiErrorResponses(responses: ReadonlyArray<{readonly status: num
       ApiResponse({
         status,
         description,
-        type: ErrorOutputDto.Output,
+        standardSchema: errorOutputSchema,
       }),
     ),
   )

@@ -1,6 +1,5 @@
 import type {ArgumentsHost} from '@nestjs/common'
 import {HttpException, UnauthorizedException} from '@nestjs/common'
-import {ZodValidationException} from 'nestjs-zod'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {z} from 'zod'
 
@@ -11,6 +10,7 @@ import {LoggerLocator} from '@b2b-saas-starter-kit/platform'
 import {FakeLogger} from '../../testing/fake-logger'
 
 import {ApiExceptionFilter} from './api-exception.filter'
+import {SchemaValidationException} from './schema-validation.exception'
 
 function createHost() {
   const json = vi.fn()
@@ -45,15 +45,33 @@ describe('ApiExceptionFilter', () => {
       return
     }
 
-    filter.catch(new ZodValidationException(parsed.error), host)
+    filter.catch(new SchemaValidationException(parsed.error.issues), host)
 
     expect(status).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST)
-    expect(json).toHaveBeenCalledWith(
-      expect.objectContaining({
-        code: 'VALIDATION_ERROR',
-        message: 'Validation failed',
-      }),
-    )
+    expect(json).toHaveBeenCalledWith({
+      code: 'VALIDATION_ERROR',
+      message: 'Validation failed',
+      details: parsed.error.issues,
+    })
+  })
+
+  it('maps serialization failures to a redacted 500', () => {
+    const logger = new FakeLogger()
+
+    LoggerLocator.init(logger)
+
+    const filter = new ApiExceptionFilter()
+    const {host, status, json} = createHost()
+
+    filter.catch(new Error('Serialization failed: nickname: expected string'), host)
+
+    expect(status).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR)
+    expect(json).toHaveBeenCalledWith({
+      code: 'INTERNAL_ERROR',
+      message: 'Internal server error',
+    })
+    expect(JSON.stringify(json.mock.calls)).not.toContain('nickname')
+    expect(logger.records.some((record) => record.level === 'error')).toBe(true)
   })
 
   it('maps INSUFFICIENT_PERMISSION to a 403 envelope when the code is in the map', () => {

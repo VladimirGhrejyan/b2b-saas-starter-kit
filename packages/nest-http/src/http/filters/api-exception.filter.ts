@@ -1,6 +1,5 @@
 import type {ArgumentsHost, ExceptionFilter} from '@nestjs/common'
 import {Catch, HttpException} from '@nestjs/common'
-import {ZodSerializationException, ZodValidationException} from 'nestjs-zod'
 
 import {TypeScriptUtils} from '@b2b-saas-starter-kit/utils'
 import {HttpStatus} from '@b2b-saas-starter-kit/contracts'
@@ -9,6 +8,7 @@ import type {Logger} from '@b2b-saas-starter-kit/platform'
 import {LoggerLocator} from '@b2b-saas-starter-kit/platform'
 
 import type {HttpResponseWriter} from './http-response-writer.types'
+import {SchemaValidationException} from './schema-validation.exception'
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
@@ -21,17 +21,17 @@ export class ApiExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<HttpResponseWriter>()
 
-    if (exception instanceof ZodValidationException) {
+    if (exception instanceof SchemaValidationException) {
       response.status(HttpStatus.BAD_REQUEST).json({
         code: 'VALIDATION_ERROR',
         message: 'Validation failed',
-        details: this.#zodDetails(exception.getZodError()),
+        details: exception.issues,
       })
 
       return
     }
 
-    if (exception instanceof ZodSerializationException) {
+    if (exception instanceof Error && exception.message.startsWith('Serialization failed')) {
       this.#logger().error(exception, 'Response serialization failed')
       response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
         code: 'INTERNAL_ERROR',
@@ -117,14 +117,6 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
   #logger(): Logger {
     return LoggerLocator.get().context(ApiExceptionFilter.name)
-  }
-
-  #zodDetails(error: unknown): unknown {
-    if (typeof error === 'object' && error !== null && 'issues' in error) {
-      return error.issues
-    }
-
-    return error
   }
 
   #httpExceptionCode(status: number): string {

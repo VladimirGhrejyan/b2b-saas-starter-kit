@@ -9,16 +9,6 @@ packages:
 # pins packages published less than a day ago (ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION).
 minimumReleaseAge: 0
 autoInstallPeers: true
-# Remove once nestjs-zod 5.x publishes Nest 12 peers (https://github.com/BenLorantfy/nestjs-zod/issues/471).
-packageExtensions:
-  nestjs-zod:
-    peerDependencies:
-      '@nestjs/common': '^10.0.0 || ^11.0.0 || ^12.0.0'
-      '@nestjs/swagger': '^7.4.2 || ^8.0.0 || ^11.0.0 || ^12.0.0'
-peerDependencyRules:
-  allowedVersions:
-    'nestjs-zod>@nestjs/common': '12'
-    'nestjs-zod>@nestjs/swagger': '12'
 overrides:
   multer: '>=2.3.0'
   smol-toml: '>=1.7.1'
@@ -26,8 +16,6 @@ overrides:
   qs: '>=6.16.0'
   image-size: '>=2.0.3'
   uuid: '>=11.1.1'
-  # nestjs-zod 5.5 + Zod 4.6 emits `.nullable()` as OpenAPI arrays; stay on 4.4 until upstream.
-  zod: 4.4.3
 # Cursor’s Node is often darwin-x64 (Rosetta) while the host terminal is arm64.
 # Install both napi prebuilds so password hashing loads without a rebuild.
 supportedArchitectures:

@@ -1,6 +1,7 @@
 import {ForbiddenException, Inject, Injectable} from '@nestjs/common'
 
 import {TenantActorKind} from '@b2b-saas-starter-kit/shared-kernel-types'
+import type {MeOutput} from '@b2b-saas-starter-kit/contracts'
 
 import type {TenantContext} from '@b2b-saas-starter-kit/platform'
 import {TENANT_CONTEXT} from '@b2b-saas-starter-kit/platform'
@@ -8,7 +9,6 @@ import {TENANT_CONTEXT} from '@b2b-saas-starter-kit/platform'
 import {GetMyProfileQuery} from '@b2b-saas-starter-kit/composition'
 
 import {MeMapper} from './dto/me.mapper'
-import type {MeOutputDto} from './dto/me.output'
 
 @Injectable()
 export class MeService {
@@ -17,7 +17,7 @@ export class MeService {
     @Inject(TENANT_CONTEXT) private readonly tenantContext: TenantContext,
   ) {}
 
-  async get(): Promise<MeOutputDto> {
+  async get(): Promise<MeOutput> {
     const actor = this.tenantContext.getActor()
 
     if (actor.kind !== TenantActorKind.user) {

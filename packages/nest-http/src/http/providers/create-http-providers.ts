@@ -1,9 +1,9 @@
 import type {Provider} from '@nestjs/common'
+import {StandardSchemaSerializerInterceptor, StandardSchemaValidationPipe} from '@nestjs/common'
 import {APP_FILTER, APP_INTERCEPTOR, APP_PIPE} from '@nestjs/core'
 
 import {ApiExceptionFilter} from '../filters/api-exception.filter'
-import {ApiSerializerInterceptor} from '../interceptors/api-serializer.interceptor'
-import {ApiValidationPipe} from '../pipes/api-validation.pipe'
+import {SchemaValidationException} from '../filters/schema-validation.exception'
 
 import type {CreateHttpProvidersOptions} from './create-http-providers.types'
 
@@ -13,7 +13,10 @@ export function createHttpProviders(options: CreateHttpProvidersOptions = {}): P
   return [
     {
       provide: APP_PIPE,
-      useClass: ApiValidationPipe,
+      useFactory: () =>
+        new StandardSchemaValidationPipe({
+          exceptionFactory: (issues) => new SchemaValidationException(issues),
+        }),
     },
     {
       provide: APP_FILTER,
@@ -21,7 +24,7 @@ export function createHttpProviders(options: CreateHttpProvidersOptions = {}): P
     },
     {
       provide: APP_INTERCEPTOR,
-      useClass: ApiSerializerInterceptor,
+      useClass: StandardSchemaSerializerInterceptor,
     },
   ]
 }

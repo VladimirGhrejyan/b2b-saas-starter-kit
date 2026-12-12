@@ -36,22 +36,22 @@ A reusable foundation for future B2B SaaS products. It should provide, as generi
 
 ## Chosen technologies (explicitly selected, not merely observed)
 
-| Area                    | Chosen                        | Notes                                                                    |
-| ----------------------- | ----------------------------- | ------------------------------------------------------------------------ |
-| Backend framework       | **NestJS**                    | Delivery + DI/composition only (see [`backend.md`](./backend.md))        |
-| Language                | **TypeScript (strict)**       | Locked in `tsconfig.base.json`                                           |
-| Database                | **PostgreSQL**                | Single instance, pool multi-tenancy                                      |
-| ORM                     | **TypeORM**                   | Persistence layer only; never in domain                                  |
-| Cache / locks / pub-sub | **Redis**                     | Behind capability ports (see [`infrastructure.md`](./infrastructure.md)) |
-| Jobs                    | **BullMQ + outbox**           | Reliable async work                                                      |
-| Validation / contracts  | **Zod + nestjs-zod**          | Single source of truth for API shapes                                    |
-| Logging                 | **Pino**                      | `Logger` port + process locator; adapter in `infrastructure/logger`      |
-| HTTP kit                | **`packages/nest-http`**      | ApiBuilder, pipe/filter/interceptor, Swagger, CORS, URI `/v1`            |
-| Frontend                | **React + Vite**              | Two apps: `web`, `admin`                                                 |
-| Frontend state          | **Redux Toolkit + RTK Query** | Server state via RTK Query                                               |
-| Styling / UI            | **None in the kit**           | Native `ui-kit` `Button` only. No Tailwind, Radix, tokens, or theme      |
-| Testing                 | **Vitest**                    | All projects                                                             |
-| Monorepo                | **Nx + pnpm**                 | Boundaries enforced via tags                                             |
+| Area                    | Chosen                           | Notes                                                                    |
+| ----------------------- | -------------------------------- | ------------------------------------------------------------------------ |
+| Backend framework       | **NestJS**                       | Delivery + DI/composition only (see [`backend.md`](./backend.md))        |
+| Language                | **TypeScript (strict)**          | Locked in `tsconfig.base.json`                                           |
+| Database                | **PostgreSQL**                   | Single instance, pool multi-tenancy                                      |
+| ORM                     | **TypeORM**                      | Persistence layer only; never in domain                                  |
+| Cache / locks / pub-sub | **Redis**                        | Behind capability ports (see [`infrastructure.md`](./infrastructure.md)) |
+| Jobs                    | **BullMQ + outbox**              | Reliable async work                                                      |
+| Validation / contracts  | **Zod 4 + Nest Standard Schema** | Single source of truth for API shapes                                    |
+| Logging                 | **Pino**                         | `Logger` port + process locator; adapter in `infrastructure/logger`      |
+| HTTP kit                | **`packages/nest-http`**         | ApiBuilder, pipe/filter/interceptor, Swagger, CORS, URI `/v1`            |
+| Frontend                | **React + Vite**                 | Two apps: `web`, `admin`                                                 |
+| Frontend state          | **Redux Toolkit + RTK Query**    | Server state via RTK Query                                               |
+| Styling / UI            | **None in the kit**              | Native `ui-kit` `Button` only. No Tailwind, Radix, tokens, or theme      |
+| Testing                 | **Vitest**                       | All projects                                                             |
+| Monorepo                | **Nx + pnpm**                    | Boundaries enforced via tags                                             |
 
 Technologies observed in the investigated repositories but **not adopted by default** (e.g. WebSocket gateways as a separate app, project-specific game/poker infrastructure) are treated as optional extensions, not part of the core kit.
 

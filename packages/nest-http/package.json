@@ -24,17 +24,16 @@
     "@b2b-saas-starter-kit/contracts": "workspace:*",
     "@b2b-saas-starter-kit/platform": "workspace:*",
     "@b2b-saas-starter-kit/utils": "workspace:*",
-    "@nestjs/common": "^12.0.4",
-    "@nestjs/core": "^12.0.4",
-    "@nestjs/platform-express": "^12.0.4",
-    "@nestjs/serve-static": "^12.0.0",
-    "@nestjs/swagger": "^12.0.1",
+    "@nestjs/common": "^12.2.0",
+    "@nestjs/core": "^12.2.0",
+    "@nestjs/platform-express": "^12.2.0",
+    "@nestjs/serve-static": "^12.1.1",
+    "@nestjs/swagger": "^12.0.4",
     "cookie-parser": "^1.4.7",
     "helmet": "^8.3.0",
-    "nestjs-zod": "^5.5.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10"

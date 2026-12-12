@@ -95,9 +95,9 @@ Infrastructure may use NestJS (`@Injectable`, module providers) where it is a Ne
 `@b2b-saas-starter-kit/nest-http` provides:
 
 - `ApiBuilder` — helmet, CORS (fail-closed in production if origins unset), URI versioning (default `'1'` → `/v1/...`), optional global prefix, shutdown hooks, Swagger, listen
-- `createHttpProviders({codedErrorHttpStatuses?})` — global `APP_PIPE` / `APP_FILTER` / `APP_INTERCEPTOR` (nestjs-zod validation + serializer). The optional map is app-owned string codes → `HttpStatus`; unmapped coded errors are **409** + `warn`.
-- Exception filter — Zod 400s, `HttpException` (5xx logged, internals hidden), duck-typed `{code, message}` mapped with the **contracts** error envelope and `HttpStatus` (no domain error class imports)
-- OpenAPI setup (`cleanupOpenApiDoc`); basic-auth on `/docs` optional
+- `createHttpProviders({codedErrorHttpStatuses?})` — global `APP_PIPE` (`StandardSchemaValidationPipe`), `APP_FILTER`, and `APP_INTERCEPTOR` (`StandardSchemaSerializerInterceptor`). The optional map is app-owned string codes → `HttpStatus`; unmapped coded errors are **409** + `warn`.
+- Exception filter — schema validation is **400** with raw Standard Schema issues in `details`; a serializer error whose message starts with `Serialization failed` is logged and returned as a redacted **500**. `HttpException`s with status ≥ 500 are logged and do not leak internals. Duck-typed `{code, message}` errors use the **contracts** error envelope and `HttpStatus` (no domain error class imports).
+- OpenAPI setup (`SwaggerModule.createDocument` with `ZodOpenApi.converter`); basic-auth on `/docs` optional
 - `@Public()` metadata decorator (JWT / `RequirePermission` stay in `apps/api`)
 
 Depends on Nest, `contracts`, `platform` (`LoggerLocator.get`). Does **not** depend on domain, application, or postgres.
@@ -136,7 +136,7 @@ flowchart TB
 
 NestJS is the **delivery + composition framework**, nothing more:
 
-- **Controllers** live only in `apps/api` (and BullMQ processors in `apps/worker`). They validate input via the `nest-http` pipe (nestjs-zod against `contracts`), map to commands, invoke use cases, and map results back to responses.
+- **Controllers** live only in `apps/api` (and BullMQ processors in `apps/worker`). They pass `contracts` Zod schemas to `@Body` / `@Param` / `@Query` and `@Response`. The global pipe validates input, the controller maps to commands, invokes use cases, and maps results back to responses.
 - **Reusable HTTP bootstrap** (versioning, CORS, helmet, Swagger, global pipe/filter/interceptor) lives in `packages/nest-http`.
 - **Dependency injection / module composition** lives in `composition` (reusable) and is assembled by the apps.
 - **No NestJS in `domain`.** Application may use `@Injectable` and `@Inject(portToken)`. **Logger is not a Nest provider.**
@@ -147,7 +147,7 @@ This guarantees the domain and (almost all of) the application layer are unit-te
 
 ```
 HTTP request  (/v1/…)
-  → nest-http global pipe (nestjs-zod vs contracts schema)
+  → nest-http global pipe (Standard Schema vs contracts schema)
   → apps/api coarse permission guard
   → controller maps DTO → application command
   → application use case (`@Injectable`, `@Inject(portToken)`)

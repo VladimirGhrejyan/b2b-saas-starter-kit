@@ -1,7 +1,19 @@
 import {Injectable} from '@nestjs/common'
 
 import type {UserId} from '@b2b-saas-starter-kit/shared-kernel-types'
-import type {AuthSessionOutput, AuthTokenSessionOutput} from '@b2b-saas-starter-kit/contracts'
+import type {
+  AuthSessionOutput,
+  AuthTokenSessionOutput,
+  ForgotPasswordInput,
+  LoginInput,
+  LogoutTokenInput,
+  RefreshTokenInput,
+  RegisterUserInput,
+  RegisterUserOutput,
+  ResetPasswordInput,
+  SelectTenantInput,
+  SetOrChangePasswordInput,
+} from '@b2b-saas-starter-kit/contracts'
 
 import {
   InvalidRefreshTokenError,
@@ -17,16 +29,7 @@ import {
 
 import {JwtAccessService} from '../../common/auth/jwt/jwt-access.service'
 
-import type {ForgotPasswordInputDto} from './dto/forgot-password.input'
-import type {LoginInputDto} from './dto/login.input'
-import type {LogoutTokenInputDto} from './dto/logout-token.input'
-import type {RefreshTokenInputDto} from './dto/refresh-token.input'
-import type {RegisterUserInputDto} from './dto/register-user.input'
 import {RegisterUserMapper} from './dto/register-user.mapper'
-import type {RegisterUserOutputDto} from './dto/register-user.output'
-import type {ResetPasswordInputDto} from './dto/reset-password.input'
-import type {SelectTenantInputDto} from './dto/select-tenant.input'
-import type {SetOrChangePasswordInputDto} from './dto/set-or-change-password.input'
 
 @Injectable()
 export class AuthService {
@@ -42,13 +45,13 @@ export class AuthService {
     private readonly jwt: JwtAccessService,
   ) {}
 
-  async register(input: RegisterUserInputDto): Promise<RegisterUserOutputDto> {
+  async register(input: RegisterUserInput): Promise<RegisterUserOutput> {
     const result = await this.registerUser.execute(RegisterUserMapper.toCommand(input))
 
     return RegisterUserMapper.toOutput(result)
   }
 
-  async signIn(input: LoginInputDto): Promise<{session: AuthSessionOutput; refreshToken: string}> {
+  async signIn(input: LoginInput): Promise<{session: AuthSessionOutput; refreshToken: string}> {
     const result = await this.login.execute({email: input.email, password: input.password})
 
     return {
@@ -70,19 +73,19 @@ export class AuthService {
     }
   }
 
-  async tokenSignIn(input: LoginInputDto): Promise<AuthTokenSessionOutput> {
+  async tokenSignIn(input: LoginInput): Promise<AuthTokenSessionOutput> {
     const result = await this.signIn(input)
 
     return {...result.session, refreshToken: result.refreshToken}
   }
 
-  async tokenRefresh(input: RefreshTokenInputDto): Promise<AuthTokenSessionOutput> {
+  async tokenRefresh(input: RefreshTokenInput): Promise<AuthTokenSessionOutput> {
     const result = await this.refresh(input.refreshToken)
 
     return {...result.session, refreshToken: result.refreshToken}
   }
 
-  async tokenSignOut(input: LogoutTokenInputDto): Promise<void> {
+  async tokenSignOut(input: LogoutTokenInput): Promise<void> {
     await this.signOut(input.refreshToken)
   }
 
@@ -90,21 +93,21 @@ export class AuthService {
     await this.logout.execute({refreshToken})
   }
 
-  async chooseTenant(userId: UserId, input: SelectTenantInputDto): Promise<AuthSessionOutput> {
+  async chooseTenant(userId: UserId, input: SelectTenantInput): Promise<AuthSessionOutput> {
     const result = await this.selectTenant.execute({userId, tenantId: input.tenantId})
 
     return this.session(result.userId, result.tenantId)
   }
 
-  async forgotPassword(input: ForgotPasswordInputDto): Promise<void> {
+  async forgotPassword(input: ForgotPasswordInput): Promise<void> {
     await this.requestPasswordReset.execute({email: input.email})
   }
 
-  async reset(input: ResetPasswordInputDto): Promise<void> {
+  async reset(input: ResetPasswordInput): Promise<void> {
     await this.resetPassword.execute({token: input.token, password: input.password})
   }
 
-  async updatePassword(actorId: UserId, input: SetOrChangePasswordInputDto): Promise<void> {
+  async updatePassword(actorId: UserId, input: SetOrChangePasswordInput): Promise<void> {
     await this.setOrChangePassword.execute({
       actorId,
       password: input.password,

@@ -70,7 +70,7 @@ Status legend: **Accepted** · **Supersedes** (replaces a prior decision).
 
 ## ADR-012 — Shared Zod `contracts` package · **Supersedes** the earlier "independent types + OpenAPI codegen" decision
 
-**Decision:** `packages/shared/contracts` holds Zod request/response schemas + inferred types, consumed as `@b2b-saas-starter-kit/contracts` by backend (`createZodDto`) and frontend directly. OpenAPI is generated for external consumers only.
+**Decision:** `packages/shared/contracts` holds Zod request/response schemas + inferred types, consumed as `@b2b-saas-starter-kit/contracts` by the backend (Nest Standard Schema on the schema itself) and the frontend directly. OpenAPI is generated for external consumers only.
 **Rationale:** In a monorepo, a shared contract is the single biggest consistency/DX win and removes codegen drift; the prior decision was a multi-repo artifact. Application layer still does **not** depend on contracts (mapping in `apps/api`). See [`api-contracts.md`](./api-contracts.md).
 
 ## ADR-013 — Shared library set: contracts, shared-kernel-types, utils, config (no constants lib)

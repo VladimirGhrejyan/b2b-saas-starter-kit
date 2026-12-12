@@ -1,11 +1,10 @@
 import {Body, Controller} from '@nestjs/common'
 
-import {HttpStatus} from '@b2b-saas-starter-kit/contracts'
+import type {CreateUserInput, CreateUserOutput} from '@b2b-saas-starter-kit/contracts'
+import {createUserInputSchema, createUserOutputSchema, HttpStatus} from '@b2b-saas-starter-kit/contracts'
 
 import {ApiErrorResponses, ApiRoute, Public, Response} from '@b2b-saas-starter-kit/nest-http'
 
-import {CreateUserInputDto} from './dto/create-user.input'
-import {CreateUserOutputDto} from './dto/create-user.output'
 import {UsersRoutes} from './users.routes'
 import {UsersService} from './users.service'
 
@@ -18,13 +17,13 @@ export class UsersController {
   @Response({
     status: HttpStatus.CREATED,
     description: 'User created',
-    type: CreateUserOutputDto,
+    schema: createUserOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
     {status: HttpStatus.CONFLICT, description: 'Email is already taken'},
   ])
-  create(@Body() body: CreateUserInputDto): Promise<CreateUserOutputDto> {
+  create(@Body({schema: createUserInputSchema}) body: CreateUserInput): Promise<CreateUserOutput> {
     return this.users.create(body)
   }
 }

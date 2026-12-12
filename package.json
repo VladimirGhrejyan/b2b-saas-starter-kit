@@ -55,7 +55,7 @@
     "@commitlint/types": "^21.2.3",
     "@eslint/js": "^10.0.1",
     "@nestjs/schematics": "^12.0.4",
-    "@nestjs/testing": "^12.0.4",
+    "@nestjs/testing": "^12.2.0",
     "@nx/devkit": "23.2.1",
     "@nx/eslint": "^23.2.1",
     "@nx/eslint-plugin": "^23.2.1",
@@ -112,9 +112,9 @@
     "webpack-dev-server": "^5.2.6"
   },
   "dependencies": {
-    "@nestjs/common": "^12.0.4",
-    "@nestjs/core": "^12.0.4",
-    "@nestjs/platform-express": "^12.0.4",
+    "@nestjs/common": "^12.2.0",
+    "@nestjs/core": "^12.2.0",
+    "@nestjs/platform-express": "^12.2.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "reflect-metadata": "^0.2.2",

@@ -1,6 +1,34 @@
 import {Body, Controller, HttpCode, Req, Res} from '@nestjs/common'
 
-import {HttpStatus} from '@b2b-saas-starter-kit/contracts'
+import type {
+  AuthOkOutput,
+  AuthSessionOutput,
+  AuthTokenSessionOutput,
+  ForgotPasswordInput,
+  LoginInput,
+  LogoutTokenInput,
+  RefreshTokenInput,
+  RegisterUserInput,
+  RegisterUserOutput,
+  ResetPasswordInput,
+  SelectTenantInput,
+  SetOrChangePasswordInput,
+} from '@b2b-saas-starter-kit/contracts'
+import {
+  authOkOutputSchema,
+  authSessionOutputSchema,
+  authTokenSessionOutputSchema,
+  forgotPasswordInputSchema,
+  HttpStatus,
+  loginInputSchema,
+  logoutTokenInputSchema,
+  refreshTokenInputSchema,
+  registerUserInputSchema,
+  registerUserOutputSchema,
+  resetPasswordInputSchema,
+  selectTenantInputSchema,
+  setOrChangePasswordInputSchema,
+} from '@b2b-saas-starter-kit/contracts'
 
 import {ApiErrorResponses, ApiRoute, Public, Response} from '@b2b-saas-starter-kit/nest-http'
 
@@ -13,18 +41,6 @@ import {RateLimit} from '../../common/auth/rate-limit/rate-limit.decorator'
 import {RefreshCookie} from '../../common/auth/refresh-cookie/refresh-cookie'
 import type {RefreshCookieRequest, RefreshCookieResponse} from '../../common/auth/refresh-cookie/refresh-cookie.types'
 
-import {AuthOkOutputDto} from './dto/auth-ok.output'
-import {AuthSessionOutputDto} from './dto/auth-session.output'
-import {AuthTokenSessionOutputDto} from './dto/auth-token-session.output'
-import {ForgotPasswordInputDto} from './dto/forgot-password.input'
-import {LoginInputDto} from './dto/login.input'
-import {LogoutTokenInputDto} from './dto/logout-token.input'
-import {RefreshTokenInputDto} from './dto/refresh-token.input'
-import {RegisterUserInputDto} from './dto/register-user.input'
-import {RegisterUserOutputDto} from './dto/register-user.output'
-import {ResetPasswordInputDto} from './dto/reset-password.input'
-import {SelectTenantInputDto} from './dto/select-tenant.input'
-import {SetOrChangePasswordInputDto} from './dto/set-or-change-password.input'
 import {AuthRoutes} from './auth.routes'
 import {AuthService} from './auth.service'
 
@@ -41,14 +57,14 @@ export class AuthController {
   @Response({
     status: HttpStatus.CREATED,
     description: 'User registered',
-    type: RegisterUserOutputDto,
+    schema: registerUserOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
     {status: HttpStatus.CONFLICT, description: 'Email is already taken'},
     {status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many registration attempts'},
   ])
-  register(@Body() body: RegisterUserInputDto): Promise<RegisterUserOutputDto> {
+  register(@Body({schema: registerUserInputSchema}) body: RegisterUserInput): Promise<RegisterUserOutput> {
     return this.auth.register(body)
   }
 
@@ -59,7 +75,7 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Signed in with refresh token in the body',
-    type: AuthTokenSessionOutputDto,
+    schema: authTokenSessionOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -67,7 +83,7 @@ export class AuthController {
     {status: HttpStatus.FORBIDDEN, description: 'User is suspended'},
     {status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many login attempts'},
   ])
-  login(@Body() body: LoginInputDto): Promise<AuthTokenSessionOutputDto> {
+  login(@Body({schema: loginInputSchema}) body: LoginInput): Promise<AuthTokenSessionOutput> {
     return this.auth.tokenSignIn(body)
   }
 
@@ -78,14 +94,14 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Access token refreshed from a body refresh token',
-    type: AuthTokenSessionOutputDto,
+    schema: authTokenSessionOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
     {status: HttpStatus.UNAUTHORIZED, description: 'Refresh token is invalid'},
     {status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many refresh attempts'},
   ])
-  refresh(@Body() body: RefreshTokenInputDto): Promise<AuthTokenSessionOutputDto> {
+  refresh(@Body({schema: refreshTokenInputSchema}) body: RefreshTokenInput): Promise<AuthTokenSessionOutput> {
     return this.auth.tokenRefresh(body)
   }
 
@@ -96,10 +112,10 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Signed out',
-    type: AuthOkOutputDto,
+    schema: authOkOutputSchema,
   })
   @ApiErrorResponses([{status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many logout attempts'}])
-  async logout(@Body() body: LogoutTokenInputDto): Promise<AuthOkOutputDto> {
+  async logout(@Body({schema: logoutTokenInputSchema}) body: LogoutTokenInput): Promise<AuthOkOutput> {
     await this.auth.tokenSignOut(body)
 
     return {ok: true}
@@ -112,7 +128,7 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Signed in and set the refresh cookie',
-    type: AuthSessionOutputDto,
+    schema: authSessionOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -121,9 +137,9 @@ export class AuthController {
     {status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many login attempts'},
   ])
   async webLogin(
-    @Body() body: LoginInputDto,
+    @Body({schema: loginInputSchema}) body: LoginInput,
     @Res({passthrough: true}) response: RefreshCookieResponse,
-  ): Promise<AuthSessionOutputDto> {
+  ): Promise<AuthSessionOutput> {
     const result = await this.auth.signIn(body)
 
     this.refreshCookie.set(response, result.refreshToken)
@@ -138,7 +154,7 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Access token refreshed from the cookie',
-    type: AuthSessionOutputDto,
+    schema: authSessionOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.UNAUTHORIZED, description: 'Refresh cookie is invalid'},
@@ -147,7 +163,7 @@ export class AuthController {
   async webRefresh(
     @Req() request: RefreshCookieRequest,
     @Res({passthrough: true}) response: RefreshCookieResponse,
-  ): Promise<AuthSessionOutputDto> {
+  ): Promise<AuthSessionOutput> {
     const result = await this.auth.refresh(this.refreshCookie.read(request))
 
     this.refreshCookie.set(response, result.refreshToken)
@@ -162,13 +178,13 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Signed out and cleared the cookie',
-    type: AuthOkOutputDto,
+    schema: authOkOutputSchema,
   })
   @ApiErrorResponses([{status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many logout attempts'}])
   async webLogout(
     @Req() request: RefreshCookieRequest,
     @Res({passthrough: true}) response: RefreshCookieResponse,
-  ): Promise<AuthOkOutputDto> {
+  ): Promise<AuthOkOutput> {
     await this.auth.signOut(this.refreshCookie.read(request))
     this.refreshCookie.clear(response)
 
@@ -181,7 +197,7 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Access token issued for the selected tenant',
-    type: AuthSessionOutputDto,
+    schema: authSessionOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -189,9 +205,9 @@ export class AuthController {
     {status: HttpStatus.FORBIDDEN, description: 'Active membership is required'},
   ])
   selectTenant(
-    @Body() body: SelectTenantInputDto,
+    @Body({schema: selectTenantInputSchema}) body: SelectTenantInput,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<AuthSessionOutputDto> {
+  ): Promise<AuthSessionOutput> {
     return this.auth.chooseTenant(requireUserPrincipal(principal), body)
   }
 
@@ -202,13 +218,13 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Password reset requested',
-    type: AuthOkOutputDto,
+    schema: authOkOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
     {status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many password-reset requests'},
   ])
-  async forgotPassword(@Body() body: ForgotPasswordInputDto): Promise<AuthOkOutputDto> {
+  async forgotPassword(@Body({schema: forgotPasswordInputSchema}) body: ForgotPasswordInput): Promise<AuthOkOutput> {
     await this.auth.forgotPassword(body)
 
     return {ok: true}
@@ -221,14 +237,14 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Password reset',
-    type: AuthOkOutputDto,
+    schema: authOkOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Token or password is invalid'},
     {status: HttpStatus.UNAUTHORIZED, description: 'Reset token is invalid'},
     {status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many password-reset attempts'},
   ])
-  async resetPassword(@Body() body: ResetPasswordInputDto): Promise<AuthOkOutputDto> {
+  async resetPassword(@Body({schema: resetPasswordInputSchema}) body: ResetPasswordInput): Promise<AuthOkOutput> {
     await this.auth.reset(body)
 
     return {ok: true}
@@ -240,7 +256,7 @@ export class AuthController {
   @Response({
     status: HttpStatus.OK,
     description: 'Local password set or changed',
-    type: AuthOkOutputDto,
+    schema: authOkOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -249,9 +265,9 @@ export class AuthController {
     {status: HttpStatus.NOT_FOUND, description: 'User was not found'},
   ])
   async setOrChangePassword(
-    @Body() body: SetOrChangePasswordInputDto,
+    @Body({schema: setOrChangePasswordInputSchema}) body: SetOrChangePasswordInput,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<AuthOkOutputDto> {
+  ): Promise<AuthOkOutput> {
     await this.auth.updatePassword(requireUserPrincipal(principal), body)
 
     return {ok: true}

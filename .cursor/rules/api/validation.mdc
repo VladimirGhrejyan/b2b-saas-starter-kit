@@ -13,7 +13,7 @@ Source of truth: `docs/architecture/api-contracts.md`.
 
 ## Decision
 
-`packages/shared/contracts` holds Zod request/response schemas + inferred types, including `HttpStatus`, the shared error envelope, and pagination. Backend wraps with `nestjs-zod` **via `@b2b-saas-starter-kit/nest-http`** (global pipe/filter/interceptor, `ApiBuilder` Swagger). Frontend imports the same schemas through `@b2b-saas-starter-kit/contracts`. **Application does not import contracts** — controllers map DTO → command.
+`packages/shared/contracts` holds Zod request/response schemas + inferred types, including `HttpStatus`, the shared error envelope, and pagination. The backend passes those schemas to Nest Standard Schema through `@b2b-saas-starter-kit/nest-http` (global pipe/filter/interceptor, `ApiBuilder` Swagger). There is no DTO class. Frontend imports the same schemas through `@b2b-saas-starter-kit/contracts`. **Application does not import contracts** — controllers map the validated body to a command.
 
 Routes are URI-versioned (`version: '1'` → `/v1/...`). Do not put pipes, exception filters, or Swagger setup in `apps/api` — use the kit.
 
@@ -32,7 +32,7 @@ Do not name the common folder `utils` — that collides with `@b2b-saas-starter-
 
 ## OpenAPI meta
 
-Every exported Zod schema (and nested object/enum that is its own OpenAPI shape) must end with `.meta({id, description})`. `id` is the OpenAPI component name (PascalCase, unique). `paginatedOutputSchema` takes `meta` as its second argument.
+Every exported Zod schema (and nested object/enum that is its own OpenAPI shape) must end with `.meta({id, description})`. `id` is the OpenAPI component name (PascalCase, unique). `paginatedOutputSchema` takes `meta` as its second argument. A path-parameter schema is one object, and its `id` must end with `Param`, so OpenAPI emits one parameter per property.
 
 ```typescript
 export const createTenantInputSchema = z
@@ -85,16 +85,14 @@ export type MembershipOutput = z.infer<typeof MembershipOutputSchema>
 
 ## Backend Wiring
 
-DTO classes may live in `apps/api`. Global validation is the `nest-http` pipe, not a per-controller copy.
+Pass the contract schema on the parameter decorator and the output schema on `@Response`. Global validation is the `nest-http` pipe, not a per-controller copy.
 
 ```typescript
-import {createZodDto} from '@b2b-saas-starter-kit/nest-http'
-import {InviteMemberInputSchema} from '@b2b-saas-starter-kit/contracts'
-
-export class InviteMemberInputDto extends createZodDto(InviteMemberInputSchema) {}
+import type {InviteMemberInput} from '@b2b-saas-starter-kit/contracts'
+import {inviteMemberInputSchema} from '@b2b-saas-starter-kit/contracts'
 
 @Post()
-async invite(@Body() body: InviteMemberInputDto) {
+async invite(@Body({schema: inviteMemberInputSchema}) body: InviteMemberInput) {
   return this.inviteMember.execute({
     tenantId: this.tenantContext.getTenantId(),
     email: body.email,
@@ -114,4 +112,4 @@ Domain logic, Nest/React, TypeORM entities, context-internal types that are not 
 
 ## OpenAPI
 
-Generated from nestjs-zod DTOs via `ApiBuilder.setupSwagger` for **external** consumers. Internal FE uses `contracts` directly — no codegen channel.
+Generated from the Zod schemas via `ApiBuilder.setupSwagger` (`ZodOpenApi.converter`) for **external** consumers. Internal FE uses `contracts` directly — no codegen channel.

@@ -1,6 +1,25 @@
 import {Body, Controller, Param} from '@nestjs/common'
 
-import {HttpStatus, PermissionName} from '@b2b-saas-starter-kit/contracts'
+import type {
+  AttachMemberInput,
+  AttachMemberOutput,
+  MembershipIdParam,
+  ReplaceMembershipRolesInput,
+  ReplaceMembershipRolesOutput,
+  TenantIdParam,
+  TenantMembersOutput,
+} from '@b2b-saas-starter-kit/contracts'
+import {
+  attachMemberInputSchema,
+  attachMemberOutputSchema,
+  HttpStatus,
+  membershipIdParamSchema,
+  PermissionName,
+  replaceMembershipRolesInputSchema,
+  replaceMembershipRolesOutputSchema,
+  tenantIdParamSchema,
+  tenantMembersOutputSchema,
+} from '@b2b-saas-starter-kit/contracts'
 
 import {ApiErrorResponses, ApiRoute, Idempotent, Response} from '@b2b-saas-starter-kit/nest-http'
 
@@ -9,13 +28,6 @@ import {CurrentPrincipal} from '../../common/auth/principal/current-principal.de
 import type {AuthPrincipal} from '../../common/auth/principal/dev-principal.types'
 import {toTenantActor} from '../../common/auth/principal/to-tenant-actor'
 
-import {AttachMemberInputDto} from './dto/attach-member.input'
-import {AttachMemberOutputDto} from './dto/attach-member.output'
-import {MembershipIdParamDto} from './dto/membership-id.param'
-import {ReplaceMembershipRolesInputDto} from './dto/replace-membership-roles.input'
-import {ReplaceMembershipRolesOutputDto} from './dto/replace-membership-roles.output'
-import {TenantIdParamDto} from './dto/tenant-id.param'
-import {TenantMembersOutputDto} from './dto/tenant-members.output'
 import {MembersRoutes} from './members.routes'
 import {MembersService} from './members.service'
 
@@ -28,7 +40,7 @@ export class MembersController {
   @Response({
     status: HttpStatus.OK,
     description: 'Tenant members',
-    type: TenantMembersOutputDto,
+    schema: tenantMembersOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Path parameters failed validation'},
@@ -36,9 +48,9 @@ export class MembersController {
     {status: HttpStatus.FORBIDDEN, description: 'Missing tenancy.members.read or no active membership'},
   ])
   list(
-    @Param() params: TenantIdParamDto,
+    @Param({schema: tenantIdParamSchema}) params: TenantIdParam,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<TenantMembersOutputDto> {
+  ): Promise<TenantMembersOutput> {
     return this.members.list(params.tenantId, toTenantActor(principal))
   }
 
@@ -48,7 +60,7 @@ export class MembersController {
   @Response({
     status: HttpStatus.CREATED,
     description: 'Member attached',
-    type: AttachMemberOutputDto,
+    schema: attachMemberOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -58,10 +70,10 @@ export class MembersController {
     {status: HttpStatus.CONFLICT, description: 'Membership already exists'},
   ])
   attach(
-    @Param() params: TenantIdParamDto,
-    @Body() body: AttachMemberInputDto,
+    @Param({schema: tenantIdParamSchema}) params: TenantIdParam,
+    @Body({schema: attachMemberInputSchema}) body: AttachMemberInput,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<AttachMemberOutputDto> {
+  ): Promise<AttachMemberOutput> {
     return this.members.attach(params.tenantId, toTenantActor(principal), body)
   }
 
@@ -70,7 +82,7 @@ export class MembersController {
   @Response({
     status: HttpStatus.OK,
     description: 'Membership roles replaced',
-    type: ReplaceMembershipRolesOutputDto,
+    schema: replaceMembershipRolesOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -80,10 +92,10 @@ export class MembersController {
     {status: HttpStatus.CONFLICT, description: 'Would leave the tenant without an Owner'},
   ])
   replaceRoles(
-    @Param() params: MembershipIdParamDto,
-    @Body() body: ReplaceMembershipRolesInputDto,
+    @Param({schema: membershipIdParamSchema}) params: MembershipIdParam,
+    @Body({schema: replaceMembershipRolesInputSchema}) body: ReplaceMembershipRolesInput,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<ReplaceMembershipRolesOutputDto> {
+  ): Promise<ReplaceMembershipRolesOutput> {
     return this.members.replaceRoles(params.tenantId, params.membershipId, toTenantActor(principal), body)
   }
 }

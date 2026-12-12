@@ -13,4 +13,4 @@ Nest composition root: per-context modules bind ports to postgres adapters and r
 - `@b2b-saas-starter-kit/domain`, `application`, `postgres`, `platform`, `shared-kernel-types`, `config`, `utils`
 - `@nestjs/common`, `@nestjs/core`
 
-Never import `contracts`, `nest-http`, `logger`, `pino`, or `nestjs-zod`.
+Never import `contracts`, `nest-http`, `logger`, or `pino`.

@@ -7,9 +7,10 @@ import {fileURLToPath} from 'node:url'
 import type {INestApplication} from '@nestjs/common'
 import type {OpenAPIObject} from '@nestjs/swagger'
 import {DocumentBuilder, SwaggerModule} from '@nestjs/swagger'
-import {cleanupOpenApiDoc} from 'nestjs-zod'
 
 import type {ApiHttpConfig, ApiSwaggerBasicAuth} from '../builder/api-http-config.types'
+
+import {ZodOpenApi} from './zod-open-api'
 
 export class OpenApi {
   static setup(app: INestApplication, config: ApiHttpConfig): void {
@@ -53,7 +54,9 @@ export class OpenApi {
       builder.addBearerAuth()
     }
 
-    return cleanupOpenApiDoc(SwaggerModule.createDocument(app, builder.build()))
+    return SwaggerModule.createDocument(app, builder.build(), {
+      standardSchemaConverter: ZodOpenApi.converter,
+    })
   }
 
   static #writeSchema(document: OpenAPIObject, config: ApiHttpConfig): void {

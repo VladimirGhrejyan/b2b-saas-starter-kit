@@ -1,6 +1,21 @@
 import {Body, Controller, Param} from '@nestjs/common'
 
-import {HttpStatus, PermissionName} from '@b2b-saas-starter-kit/contracts'
+import type {
+  AcceptInvitationInput,
+  AcceptInvitationOutput,
+  InviteMemberInput,
+  InviteMemberOutput,
+  TenantIdParam,
+} from '@b2b-saas-starter-kit/contracts'
+import {
+  acceptInvitationInputSchema,
+  acceptInvitationOutputSchema,
+  HttpStatus,
+  inviteMemberInputSchema,
+  inviteMemberOutputSchema,
+  PermissionName,
+  tenantIdParamSchema,
+} from '@b2b-saas-starter-kit/contracts'
 
 import {ApiErrorResponses, ApiRoute, Idempotent, Public, Response} from '@b2b-saas-starter-kit/nest-http'
 
@@ -9,11 +24,6 @@ import {CurrentPrincipal} from '../../common/auth/principal/current-principal.de
 import type {AuthPrincipal} from '../../common/auth/principal/dev-principal.types'
 import {toTenantActor} from '../../common/auth/principal/to-tenant-actor'
 
-import {AcceptInvitationInputDto} from './dto/accept-invitation.input'
-import {AcceptInvitationOutputDto} from './dto/accept-invitation.output'
-import {InviteMemberInputDto} from './dto/invite-member.input'
-import {InviteMemberOutputDto} from './dto/invite-member.output'
-import {TenantIdParamDto} from './dto/tenant-id.param'
 import {InvitationsRoutes} from './invitations.routes'
 import {InvitationsService} from './invitations.service'
 
@@ -27,7 +37,7 @@ export class InvitationsController {
   @Response({
     status: HttpStatus.CREATED,
     description: 'Invitation created',
-    type: InviteMemberOutputDto,
+    schema: inviteMemberOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -36,10 +46,10 @@ export class InvitationsController {
     {status: HttpStatus.CONFLICT, description: 'Pending invitation or membership already exists'},
   ])
   invite(
-    @Param() params: TenantIdParamDto,
-    @Body() body: InviteMemberInputDto,
+    @Param({schema: tenantIdParamSchema}) params: TenantIdParam,
+    @Body({schema: inviteMemberInputSchema}) body: InviteMemberInput,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<InviteMemberOutputDto> {
+  ): Promise<InviteMemberOutput> {
     return this.invitations.invite(params.tenantId, toTenantActor(principal), body)
   }
 
@@ -48,13 +58,13 @@ export class InvitationsController {
   @Response({
     status: HttpStatus.CREATED,
     description: 'Invitation accepted',
-    type: AcceptInvitationOutputDto,
+    schema: acceptInvitationOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Invalid token or missing registration fields'},
     {status: HttpStatus.CONFLICT, description: 'Membership already exists'},
   ])
-  accept(@Body() body: AcceptInvitationInputDto): Promise<AcceptInvitationOutputDto> {
+  accept(@Body({schema: acceptInvitationInputSchema}) body: AcceptInvitationInput): Promise<AcceptInvitationOutput> {
     return this.invitations.accept(body)
   }
 }

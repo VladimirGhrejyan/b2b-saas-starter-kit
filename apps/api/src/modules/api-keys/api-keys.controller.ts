@@ -1,6 +1,25 @@
 import {Body, Controller, HttpCode, Param} from '@nestjs/common'
 
-import {HttpStatus, PermissionName} from '@b2b-saas-starter-kit/contracts'
+import type {
+  ApiKeyIdParam,
+  ApiKeyOutput,
+  CreateApiKeyInput,
+  CreateApiKeyOutput,
+  TenantApiKeysOutput,
+  TenantIdParam,
+  UpdateApiKeyInput,
+} from '@b2b-saas-starter-kit/contracts'
+import {
+  apiKeyIdParamSchema,
+  apiKeyOutputSchema,
+  createApiKeyInputSchema,
+  createApiKeyOutputSchema,
+  HttpStatus,
+  PermissionName,
+  tenantApiKeysOutputSchema,
+  tenantIdParamSchema,
+  updateApiKeyInputSchema,
+} from '@b2b-saas-starter-kit/contracts'
 
 import {ApiErrorResponses, ApiRoute, Idempotent, Response} from '@b2b-saas-starter-kit/nest-http'
 
@@ -11,13 +30,6 @@ import {toTenantActor} from '../../common/auth/principal/to-tenant-actor'
 import {ApiKeyRateLimits} from '../../common/auth/rate-limit/api-key-rate-limits'
 import {RateLimit} from '../../common/auth/rate-limit/rate-limit.decorator'
 
-import {ApiKeyOutputDto} from './dto/api-key.output'
-import {ApiKeyIdParamDto} from './dto/api-key-id.param'
-import {CreateApiKeyInputDto} from './dto/create-api-key.input'
-import {CreateApiKeyOutputDto} from './dto/create-api-key.output'
-import {TenantApiKeysOutputDto} from './dto/tenant-api-keys.output'
-import {TenantIdParamDto} from './dto/tenant-id.param'
-import {UpdateApiKeyInputDto} from './dto/update-api-key.input'
 import {ApiKeysRoutes} from './api-keys.routes'
 import {ApiKeysService} from './api-keys.service'
 
@@ -32,7 +44,7 @@ export class ApiKeysController {
   @Response({
     status: HttpStatus.CREATED,
     description: 'API key created; the raw token is returned once',
-    type: CreateApiKeyOutputDto,
+    schema: createApiKeyOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -42,10 +54,10 @@ export class ApiKeysController {
     {status: HttpStatus.CONFLICT, description: 'Idempotency-Key is in progress or was reused'},
   ])
   create(
-    @Param() params: TenantIdParamDto,
-    @Body() body: CreateApiKeyInputDto,
+    @Param({schema: tenantIdParamSchema}) params: TenantIdParam,
+    @Body({schema: createApiKeyInputSchema}) body: CreateApiKeyInput,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<CreateApiKeyOutputDto> {
+  ): Promise<CreateApiKeyOutput> {
     return this.apiKeys.create(params.tenantId, toTenantActor(principal), body)
   }
 
@@ -55,7 +67,7 @@ export class ApiKeysController {
   @Response({
     status: HttpStatus.OK,
     description: 'Tenant API keys',
-    type: TenantApiKeysOutputDto,
+    schema: tenantApiKeysOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Path parameters failed validation'},
@@ -64,9 +76,9 @@ export class ApiKeysController {
     {status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many API key lists'},
   ])
   list(
-    @Param() params: TenantIdParamDto,
+    @Param({schema: tenantIdParamSchema}) params: TenantIdParam,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<TenantApiKeysOutputDto> {
+  ): Promise<TenantApiKeysOutput> {
     return this.apiKeys.list(params.tenantId, toTenantActor(principal))
   }
 
@@ -75,7 +87,7 @@ export class ApiKeysController {
   @Response({
     status: HttpStatus.OK,
     description: 'API key updated',
-    type: ApiKeyOutputDto,
+    schema: apiKeyOutputSchema,
   })
   @ApiErrorResponses([
     {status: HttpStatus.BAD_REQUEST, description: 'Request body failed validation'},
@@ -84,10 +96,10 @@ export class ApiKeysController {
     {status: HttpStatus.NOT_FOUND, description: 'API key was not found'},
   ])
   update(
-    @Param() params: ApiKeyIdParamDto,
-    @Body() body: UpdateApiKeyInputDto,
+    @Param({schema: apiKeyIdParamSchema}) params: ApiKeyIdParam,
+    @Body({schema: updateApiKeyInputSchema}) body: UpdateApiKeyInput,
     @CurrentPrincipal() principal: AuthPrincipal,
-  ): Promise<ApiKeyOutputDto> {
+  ): Promise<ApiKeyOutput> {
     return this.apiKeys.update(params.tenantId, params.apiKeyId, toTenantActor(principal), body)
   }
 
@@ -103,7 +115,10 @@ export class ApiKeysController {
     {status: HttpStatus.CONFLICT, description: 'API key is already revoked'},
     {status: HttpStatus.TOO_MANY_REQUESTS, description: 'Too many API key revokes'},
   ])
-  revoke(@Param() params: ApiKeyIdParamDto, @CurrentPrincipal() principal: AuthPrincipal): Promise<void> {
+  revoke(
+    @Param({schema: apiKeyIdParamSchema}) params: ApiKeyIdParam,
+    @CurrentPrincipal() principal: AuthPrincipal,
+  ): Promise<void> {
     return this.apiKeys.revoke(params.tenantId, params.apiKeyId, toTenantActor(principal))
   }
 }

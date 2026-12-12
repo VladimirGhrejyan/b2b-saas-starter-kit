@@ -11,13 +11,13 @@ alwaysApply: false
 
 ## Success response
 
-Always set **status**, **description**, and **type** on `@Response` from `@b2b-saas-starter-kit/nest-http`. That decorator also sets `@HttpCode` — do not add a separate `@HttpCode`.
+Always set **status**, **description**, and **schema** on `@Response` from `@b2b-saas-starter-kit/nest-http`. That decorator also sets `@HttpCode` and turns the schema on for the serializer. Do not add a separate `@HttpCode` for the same status.
 
 ```typescript
 @Response({
   status: HttpStatus.CREATED,
   description: 'Tenant created with Owner, Admin, and Member roles',
-  type: CreateTenantOutputDto,
+  schema: createTenantOutputSchema,
 })
 ```
 
@@ -25,7 +25,7 @@ Use `HttpStatus` from `@b2b-saas-starter-kit/contracts` (`OK`, `CREATED`, …), 
 
 ## Error responses
 
-Every handler must declare the errors it can return with `@ApiErrorResponses` (same package). Document only statuses this route can produce (validation, auth, permission, domain conflict). The type is the shared `ErrorOutputDto` envelope — do not pass a per-route error DTO.
+Every handler must declare the errors it can return with `@ApiErrorResponses` (same package). Document only statuses this route can produce (validation, auth, permission, domain conflict). The decorator documents the shared `errorOutputSchema` envelope — do not pass a per-route error schema.
 
 ```typescript
 @ApiErrorResponses([
@@ -35,7 +35,7 @@ Every handler must declare the errors it can return with `@ApiErrorResponses` (s
 ])
 ```
 
-Do not import `@nestjs/swagger` or `nestjs-zod` in `apps/api`.
+Do not import `@nestjs/swagger` in `apps/api`. Use `@Response` and `@ApiErrorResponses` from `nest-http`.
 
 ## Routes
 

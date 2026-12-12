@@ -3,7 +3,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
 import type {INestApplication} from '@nestjs/common'
-import {Controller, Get, Module} from '@nestjs/common'
+import {Controller, Get, Module, Param} from '@nestjs/common'
 import {NestFactory} from '@nestjs/core'
 import type {OpenAPIObject, SchemaObject} from '@nestjs/swagger'
 import {SwaggerModule} from '@nestjs/swagger'
@@ -14,7 +14,6 @@ import {HttpStatus} from '@b2b-saas-starter-kit/contracts'
 
 import type {ApiHttpConfig} from '../builder/api-http-config.types'
 import {Response} from '../http/decorators/response.decorator'
-import {createZodDto} from '../http/zod/create-zod-dto'
 
 import {OpenApi} from './open-api'
 
@@ -96,7 +95,7 @@ describe('OpenApi', () => {
     }).toThrow(/schema output requires/)
   })
 
-  it('builds a Nest 12 document through cleanupOpenApiDoc with Zod nullable spelling', async () => {
+  it('builds a Nest document from Zod schemas with refs, nullable strings, and inline path params', async () => {
     const outputDirectory = mkdtempSync(join(tmpdir(), 'openapi-zod-'))
     const app = await NestFactory.create(OpenApiZodProbeModule, {logger: false})
 
@@ -112,12 +111,26 @@ describe('OpenApi', () => {
       )
 
       const document = JSON.parse(readFileSync(join(outputDirectory, 'openapi.json'), 'utf8')) as OpenAPIObject
-      const nickname = findNicknameSchema(document)
+      const operation = document.paths?.['/widgets/{id}']?.get
+      const widget = document.components?.schemas?.WidgetOutput
+      const nickname = isSchemaObject(widget) ? widget.properties?.nickname : undefined
+      const tags = isSchemaObject(widget) ? widget.properties?.tags : undefined
+      const idParameter = operation?.parameters?.find(
+        (parameter) => isPathParameter(parameter) && parameter.name === 'id',
+      )
 
       expect(document.openapi).toMatch(/^3\./)
-      expect(document.paths?.['/probe']).toBeDefined()
-      expect(nickname).toBeDefined()
-      expect(isOpenApiNullableString(nickname)).toBe(true)
+      expect(operation?.responses?.[String(HttpStatus.OK)]).toMatchObject({
+        content: {
+          'application/json': {
+            schema: {$ref: '#/components/schemas/WidgetOutput'},
+          },
+        },
+      })
+      expect(isOpenApiNullableString(isSchemaObject(nickname) ? nickname : undefined)).toBe(true)
+      expect(tags).toMatchObject({items: {$ref: '#/components/schemas/Tag'}})
+      expect(idParameter).toMatchObject({in: 'path', required: true, schema: {type: 'string'}})
+      expect(JSON.stringify(idParameter)).not.toContain('#/components/schemas/WidgetIdParam')
     } finally {
       await app.close()
       rmSync(outputDirectory, {recursive: true, force: true})
@@ -125,41 +138,38 @@ describe('OpenApi', () => {
   })
 })
 
-class OpenApiZodProbeOutputDto extends createZodDto(
-  z.object({
+const tagSchema = z.string().meta({id: 'Tag', description: 'Tag'})
+
+const widgetOutputSchema = z
+  .object({
     email: z.email(),
     nickname: z.string().nullable(),
-  }),
-) {}
+    tags: z.array(tagSchema),
+  })
+  .meta({id: 'WidgetOutput', description: 'Widget'})
 
-@Controller('probe')
+const widgetIdParamSchema = z
+  .object({id: z.uuid()})
+  .meta({id: 'WidgetIdParam', description: 'Path parameter identifying a widget'})
+
+@Controller('widgets')
 class OpenApiZodProbeController {
-  @Get()
-  @Response({status: HttpStatus.OK, description: 'Probe', type: OpenApiZodProbeOutputDto})
-  get(): OpenApiZodProbeOutputDto {
-    return {email: 'dev@example.com', nickname: null}
+  @Get(':id')
+  @Response({status: HttpStatus.OK, description: 'Widget', schema: widgetOutputSchema})
+  get(@Param({schema: widgetIdParamSchema}) _params: {id: string}): {
+    email: string
+    nickname: string | null
+    tags: string[]
+  } {
+    return {email: 'dev@example.com', nickname: null, tags: []}
   }
 }
 
 @Module({controllers: [OpenApiZodProbeController]})
 class OpenApiZodProbeModule {}
 
-function findNicknameSchema(document: OpenAPIObject): SchemaObject | undefined {
-  const schemas = document.components?.schemas ?? {}
-
-  for (const schema of Object.values(schemas)) {
-    if (!isSchemaObject(schema)) {
-      continue
-    }
-
-    const nickname = schema.properties?.nickname
-
-    if (isSchemaObject(nickname)) {
-      return nickname
-    }
-  }
-
-  return undefined
+function isPathParameter(value: unknown): value is {name: string; in: string} {
+  return typeof value === 'object' && value !== null && 'name' in value && 'in' in value
 }
 
 function isSchemaObject(value: unknown): value is SchemaObject {

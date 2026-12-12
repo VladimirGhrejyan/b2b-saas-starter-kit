@@ -92,18 +92,18 @@
     "@b2b-saas-starter-kit/shared-kernel-types": "workspace:*",
     "@b2b-saas-starter-kit/telemetry": "workspace:*",
     "@b2b-saas-starter-kit/utils": "workspace:*",
-    "@nestjs/common": "^12.0.4",
-    "@nestjs/core": "^12.0.4",
-    "@nestjs/platform-express": "^12.0.4",
+    "@nestjs/common": "^12.2.0",
+    "@nestjs/core": "^12.2.0",
+    "@nestjs/platform-express": "^12.2.0",
     "jose": "^6.2.12",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "swagger-ui-dist": "5.32.14",
     "tslib": "^2.8.1",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@nestjs/testing": "^12.0.4",
+    "@nestjs/testing": "^12.2.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.0"
