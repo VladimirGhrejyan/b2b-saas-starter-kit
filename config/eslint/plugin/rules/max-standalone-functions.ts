@@ -16,8 +16,8 @@ export const maxStandaloneFunctionsRule = createRule({
         'Only one standalone function is allowed per file (found {{count}}). Move extra functions into a class or separate files.',
     },
     schema: [],
+    defaultOptions: [],
   },
-  defaultOptions: [],
   create(context) {
     return {
       Program(node) {

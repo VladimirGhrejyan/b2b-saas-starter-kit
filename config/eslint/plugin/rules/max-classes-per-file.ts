@@ -15,8 +15,8 @@ export const maxClassesPerFileRule = createRule({
       tooMany: 'Only one class is allowed per file (found {{count}}). Move extra classes into separate files.',
     },
     schema: [],
+    defaultOptions: [],
   },
-  defaultOptions: [],
   create(context) {
     return {
       Program(node) {

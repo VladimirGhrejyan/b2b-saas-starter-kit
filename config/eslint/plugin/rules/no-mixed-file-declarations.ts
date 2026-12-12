@@ -24,8 +24,8 @@ export const noMixedFileDeclarationsRule = createRule({
         '.component.tsx files may contain exactly one function and exactly one type/interface (no classes or constants).',
     },
     schema: [],
+    defaultOptions: [],
   },
-  defaultOptions: [],
   create(context) {
     return {
       Program(node) {

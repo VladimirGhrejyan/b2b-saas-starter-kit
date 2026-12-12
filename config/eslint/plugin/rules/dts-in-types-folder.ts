@@ -20,8 +20,8 @@ export const dtsInTypesFolderRule = createRule({
       misplaced: 'Ambient declaration files must live in a folder named "@types" (e.g. src/app/@types/i18next.d.ts).',
     },
     schema: [],
+    defaultOptions: [],
   },
-  defaultOptions: [],
   create(context) {
     const filename = FsdPath.normalize(context.filename)
 

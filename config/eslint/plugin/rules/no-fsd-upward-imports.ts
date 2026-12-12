@@ -20,8 +20,8 @@ export const noFsdUpwardImportsRule = createRule({
         'Do not import FSD layer "{{imported}}" from "{{source}}". Imports must point downward (app → pages → features → shared).',
     },
     schema: [],
+    defaultOptions: [],
   },
-  defaultOptions: [],
   create(context) {
     const sourceLayer = FsdPath.locate(context.filename)
 

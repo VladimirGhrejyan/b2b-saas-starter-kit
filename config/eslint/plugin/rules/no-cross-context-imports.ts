@@ -21,8 +21,8 @@ export const noCrossContextImportsRule = createRule({
         'Do not import from context "{{imported}}" in "{{source}}". Cross-context interaction must use IDs, events, or a published application port.',
     },
     schema: [],
+    defaultOptions: [],
   },
-  defaultOptions: [],
   create(context) {
     const sourceLocation = ContextPath.locate(context.filename)
 

@@ -1,4 +1,4 @@
-import type {UserConfig} from '@commitlint/types'
+import {RuleConfigSeverity, type UserConfig} from '@commitlint/types'
 
 import {Conventions} from '../../scripts/git/conventions'
 
@@ -14,13 +14,13 @@ export class CommitlintConfig {
       formatter: '@commitlint/format',
       plugins: [CommitlintConventionsPlugin.create(conventions)],
       rules: {
-        'type-empty': [2, 'never'],
-        'type-enum': [2, 'always', conventions.types],
-        'scope-empty': [2, 'never'],
-        'subject-case': [0],
-        'header-max-length': [2, 'always', 200],
-        'task-id-scope': [2, 'always'],
-        'scope-matches-branch': [2, 'always'],
+        'type-empty': [RuleConfigSeverity.Error, 'never'],
+        'type-enum': [RuleConfigSeverity.Error, 'always', conventions.types],
+        'scope-empty': [RuleConfigSeverity.Error, 'never'],
+        'subject-case': [RuleConfigSeverity.Disabled],
+        'header-max-length': [RuleConfigSeverity.Error, 'always', 200],
+        'task-id-scope': [RuleConfigSeverity.Error, 'always'],
+        'scope-matches-branch': [RuleConfigSeverity.Error, 'always'],
       },
     }
   }
