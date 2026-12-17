@@ -1467,7 +1467,7 @@ The live workflow is [`.github/workflows/main-ci.yml`](../../.github/workflows/m
 
 What it does:
 
-1. Installs pnpm from `package.json` `packageManager` (Corepack via `pnpm/action-setup`) and Node from `.nvmrc`
+1. Installs pnpm from `package.json` `packageManager` (`pnpm/action-setup`) and Node from `.nvmrc`
 2. `pnpm install --frozen-lockfile`
 3. Starts Postgres and Redis with `pnpm infra:up` (needed for integration specs)
 4. Always runs workspace gates: `format:check`, `lint` (`eslint .`), `nx sync:check`, ESLint plugin tests, `check:node-version`

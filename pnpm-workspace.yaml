@@ -62,4 +62,3 @@ allowBuilds:
   argon2: false
   protobufjs: false
   msgpackr-extract: false
-  pnpm: true

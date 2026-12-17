@@ -6,7 +6,7 @@ bind-mount filesystem issues, while keeping Postgres/Redis versions identical to
 ## Prerequisites
 
 - Docker (Desktop or Engine) with the Compose plugin.
-- Node.js from [`.nvmrc`](../../.nvmrc) (`nvm use`) and pnpm via Corepack (`corepack enable`).
+- Node.js from [`.nvmrc`](../../.nvmrc) (`nvm use`) and pnpm `12.29.0` (`npm install -g pnpm@12.29.0`). Node 26 does not include Corepack.
 
 ## Steps
 

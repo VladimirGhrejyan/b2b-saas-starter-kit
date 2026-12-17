@@ -5,7 +5,7 @@ ENV NX_DAEMON=false
 ENV HUSKY=0
 ENV CI=true
 ENV NODE_ENV=production
-RUN corepack enable
+RUN npm install -g pnpm@12.29.0
 WORKDIR /repo
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \

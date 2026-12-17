@@ -13,7 +13,7 @@ Images live in [`infra/docker/`](../../infra/docker/). `pnpm check:node-version`
 - **Build context = repo root.** The workspace lockfile, `pnpm-workspace.yaml`, and every
   `package.json` are required for a deterministic install. [`.dockerignore`](../../.dockerignore)
   keeps the context small.
-- **pnpm via Corepack** (`corepack enable`) — it reads `packageManager` from `package.json`.
+- **pnpm** is installed globally at the `packageManager` version (`npm install -g pnpm@12.29.0`). Node 26 images do not include Corepack.
 - **Node version** comes from `ARG NODE_VERSION`, kept in sync with `.nvmrc` / `engines`.
 
 ## Backend (api / worker)

@@ -9,7 +9,7 @@ ENV CI=true
 ENV NODE_ENV=production
 ENV CONFIG_OVERLAY=${CONFIG_OVERLAY}
 ENV VITE_BASE=${VITE_BASE}
-RUN corepack enable
+RUN npm install -g pnpm@12.29.0
 WORKDIR /repo
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \

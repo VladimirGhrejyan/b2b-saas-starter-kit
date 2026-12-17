@@ -4,7 +4,7 @@ FROM node:${NODE_VERSION}-bookworm-slim AS build
 ENV NX_DAEMON=false
 ENV HUSKY=0
 ENV CI=true
-RUN corepack enable
+RUN npm install -g pnpm@12.29.0
 WORKDIR /repo
 COPY . .
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
@@ -16,7 +16,7 @@ FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 ARG APP=api
 ENV NODE_ENV=production
 WORKDIR /app
-RUN corepack enable
+RUN npm install -g pnpm@12.29.0
 COPY --from=build --chown=node:node /repo/apps/${APP}/dist ./
 RUN printf '%s\n' '{"name":"runtime","private":true}' > package.json \
     && pnpm add @node-rs/argon2@2.2.1 \
