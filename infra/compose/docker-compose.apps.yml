@@ -22,7 +22,7 @@ services:
       context: .
       dockerfile: infra/docker/backend.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
         APP: api
     restart: unless-stopped
     ports:
@@ -59,7 +59,7 @@ services:
       context: .
       dockerfile: infra/docker/backend.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
         APP: worker
     restart: unless-stopped
     environment:

@@ -6,7 +6,7 @@ Nx monorepo foundation for a multi-tenant B2B SaaS product. Fork it, rename it, 
 
 | Area         | Choice                                                                          |
 | ------------ | ------------------------------------------------------------------------------- |
-| Runtime      | Node.js 24 LTS (`.nvmrc`), pnpm 12 (Corepack), Nx 23                            |
+| Runtime      | Node.js 26 LTS (`.nvmrc`), pnpm 12 (Corepack), Nx 23                            |
 | API / worker | NestJS, TypeORM, PostgreSQL, Redis, BullMQ + outbox, Zod, Pino                  |
 | Frontend     | React 19, Vite, Redux Toolkit + RTK Query                                       |
 | UI           | `@b2b-saas-starter-kit/ui-kit` — native HTML only. No Tailwind, Radix, or theme |
@@ -30,7 +30,7 @@ Nx monorepo foundation for a multi-tenant B2B SaaS product. Fork it, rename it, 
 ```bash
 nvm use
 corepack enable
-corepack prepare pnpm@12.4.1 --activate
+corepack prepare pnpm@12.29.0 --activate
 pnpm install
 ```
 

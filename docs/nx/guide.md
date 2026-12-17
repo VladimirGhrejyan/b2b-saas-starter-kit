@@ -235,9 +235,9 @@ The root package file.
   "name": "@b2b-saas-starter-kit/source",
   "version": "0.0.0",
   "license": "MIT",
-  "packageManager": "pnpm@12.4.1",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=24.0.0 <25.0.0"
+    "node": ">=26.0.0 <27.0.0"
   },
   "devDependencies": {
     "@nx/js": "23.1.1",
@@ -254,8 +254,8 @@ The root package file.
 **Key points**:
 
 - `private: true` - This is a monorepo root, not meant to be published
-- `packageManager: "pnpm@12.4.1"` - Explicitly declares PNPM version
-- `engines.node` - Requires Node.js 24.x (matches `.nvmrc`)
+- `packageManager: "pnpm@12.29.0"` - Explicitly declares PNPM version
+- `engines.node` - Requires Node.js 26.x (matches `.nvmrc`)
 - Official Nx plugins installed: `@nx/js`, `@nx/nest`, `@nx/react`, `@nx/vite`
 
 ### `.nvmrc`
@@ -263,7 +263,7 @@ The root package file.
 Specifies the Node.js version for this project:
 
 ```
-24.19.0
+26.15.0
 ```
 
 Developers use `nvm use` to activate this version.
@@ -1584,7 +1584,7 @@ This workspace uses a stack of tools. Here's how they work together.
 - Fast (uses content-addressable storage)
 - Efficient (no duplicate packages across workspaces)
 - Strict (no phantom dependencies)
-- Supports Node.js 24
+- Supports Node.js 26
 
 **Integration with Nx**:
 
@@ -2050,8 +2050,8 @@ The `.nx/cache` folder is gitignored. Don't commit it.
 
 Ensure consistent versions across team and CI:
 
-- Node.js 24.19.0 (from `.nvmrc`)
-- PNPM 12.4.1 (from `package.json` `packageManager`)
+- Node.js 26.15.0 (from `.nvmrc`)
+- PNPM 12.29.0 (from `package.json` `packageManager`)
 
 **Solution**: Use `nvm use` and respect the `packageManager` field.
 
@@ -2070,10 +2070,10 @@ Run these commands and observe the output:
 pnpm exec nx --version
 
 # Check Node.js version
-node --version  # Should be 24.19.0
+node --version  # Should be 26.15.0
 
 # Check PNPM version
-pnpm --version  # Should be 12.4.1
+pnpm --version  # Should be 12.29.0
 
 # List all projects (currently empty)
 pnpm nx show projects
@@ -2243,8 +2243,8 @@ This Nx workspace is now ready for building a B2B SaaS starter kit.
 **Key takeaways**:
 
 1. **Nx orchestrates** the monorepo, providing caching, affected analysis, and task graphs
-2. **PNPM manages** packages and workspace linking (version 12.4.1)
-3. **Node.js 24 LTS** is the active LTS version for production use
+2. **PNPM manages** packages and workspace linking (version 12.29.0)
+3. **Node.js 26 LTS** is the active LTS version for production use
 4. **TypeScript** provides type safety with project references
 5. **Official plugins** (`@nx/nest`, `@nx/react`, `@nx/vite`) enable future app generation
 6. **AI integration** through Nx MCP server and agent skills enhances development
@@ -2273,4 +2273,4 @@ This Nx workspace is now ready for building a B2B SaaS starter kit.
 
 ---
 
-_This guide was created on August 16, 2026 for Nx v23.1.1, Node.js 24.19.0, and PNPM 12.4.1._
+_This guide was created on August 16, 2026 for Nx v23.1.1, Node.js 26.15.0, and PNPM 12.29.0._

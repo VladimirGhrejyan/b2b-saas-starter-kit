@@ -1,4 +1,4 @@
-ARG NODE_VERSION=24.19.0
+ARG NODE_VERSION=26.15.0
 
 FROM node:${NODE_VERSION}-bookworm-slim AS build
 ENV NX_DAEMON=false

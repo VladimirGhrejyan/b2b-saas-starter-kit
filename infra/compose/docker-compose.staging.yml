@@ -28,7 +28,7 @@ services:
       context: .
       dockerfile: infra/docker/backend.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
         APP: api
     restart: unless-stopped
     environment:
@@ -65,7 +65,7 @@ services:
       context: .
       dockerfile: infra/docker/backend.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
         APP: worker
     restart: unless-stopped
     environment:
@@ -93,7 +93,7 @@ services:
       context: .
       dockerfile: infra/docker/web.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
         CONFIG_OVERLAY: staging.yml
         VITE_BASE: /
     restart: unless-stopped
@@ -107,7 +107,7 @@ services:
       context: .
       dockerfile: infra/docker/admin.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
         CONFIG_OVERLAY: staging.yml
         VITE_BASE: /admin/
     restart: unless-stopped
@@ -121,7 +121,7 @@ services:
       context: .
       dockerfile: infra/docker/storybook.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
         STORYBOOK_BASE: /storybook/
     restart: unless-stopped
     networks:
@@ -134,7 +134,7 @@ services:
       context: .
       dockerfile: infra/docker/gateway.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
     restart: unless-stopped
     ports:
       - '80:8080'
@@ -156,7 +156,7 @@ services:
       context: .
       dockerfile: infra/docker/migrate.Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION:-24.19.0}
+        NODE_VERSION: ${NODE_VERSION:-26.15.0}
     profiles:
       - migrate
     environment:

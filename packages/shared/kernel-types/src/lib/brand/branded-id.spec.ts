@@ -27,6 +27,7 @@ describe('BrandedId', () => {
   })
 
   it('keeps distinct brands unassignable', () => {
+    expect(OtherId.parse(VALID_UUID)).toBe(VALID_UUID)
     expectTypeOf<SampleId>().not.toEqualTypeOf<OtherId>()
   })
 })

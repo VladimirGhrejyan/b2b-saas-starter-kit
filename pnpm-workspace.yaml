@@ -12,7 +12,6 @@ autoInstallPeers: true
 overrides:
   multer: '>=2.5.0'
   smol-toml: '>=1.9.0'
-  'brace-expansion@2': '>=2.1.8 <3'
   'brace-expansion@5': '>=5.0.12'
   qs: '>=6.16.1'
   image-size: '>=2.0.3'
@@ -22,6 +21,7 @@ overrides:
   'cross-spawn@7': '>=7.1.2 <8'
   pg: '>=8.23.1'
   'ts-node@10': '>=10.9.2 <11'
+  '@types/node': '>=26.6.12 <27'
   # Advisory floors. The @major key keeps each fix on the patched line.
   'body-parser@1': '>=1.20.9 <2'
   'body-parser@2': '>=2.4.0 <3'
@@ -62,3 +62,4 @@ allowBuilds:
   argon2: false
   protobufjs: false
   msgpackr-extract: false
+  pnpm: true

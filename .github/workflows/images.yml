@@ -58,7 +58,7 @@ jobs:
           file: ${{ matrix.file }}
           push: false
           build-args: |
-            NODE_VERSION=24.19.0
+            NODE_VERSION=26.15.0
             ${{ matrix.args }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=min,scope=${{ matrix.name }}
